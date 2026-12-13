@@ -18,9 +18,9 @@ No hay nada que instalar: cada aplicación es **un único fichero HTML** que fun
 
 **Opción 1 · Descargar el ZIP (la más sencilla)**
 
-1. Descarga [`descargas/css-practica.zip`](https://github.com/javilukt/css-practica/raw/main/descargas/css-practica.zip) (≈ 1 MB).
+1. Descarga [`descargas/css-practica.zip`](https://github.com/javilukt/css-practica/raw/main/descargas/css-practica.zip) (≈ 2 MB).
 2. Descomprímelo en cualquier carpeta.
-3. Haz doble clic en el fichero que quieras practicar: `selectores-css.html`, `cajas-css.html` o `flex-grid-css.html`. Se abre en tu navegador.
+3. Abre `index.html` con doble clic: es la misma portada de la web, con las tres aplicaciones y sus guías. Cada aplicación tiene un botón «← Índice» para volver a ella.
 
 **Opción 2 · Clonar el repositorio**
 
@@ -29,7 +29,7 @@ git clone https://github.com/javilukt/css-practica.git
 cd css-practica
 ```
 
-Abre en el navegador `selectores/index.html`, `cajas/index.html` o `flex-grid/index.html`, o la portada `index.html`.
+Abre `index.html` en el navegador: es la portada con las tres aplicaciones.
 
 **Notas**
 

@@ -10,6 +10,8 @@
 [hidden] { display: none !important; }
 body { margin: 0; font: 16px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; color: #1e293b; background: var(--fondo); }
 header.app { background: #fff; border-bottom: 1px solid var(--borde); padding: 10px 20px; display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+header.app .volver { color: var(--azul); text-decoration: none; font-size: .88rem; font-weight: 600; border: 1px solid var(--borde); border-radius: 6px; padding: 4px 10px; }
+header.app .volver:hover { background: #eef2f7; }
 header.app h1 { font-size: 1.15rem; margin: 0; }
 header.app .progreso { color: var(--gris); font-size: .9rem; display: flex; align-items: center; gap: 8px; }
 .barra { width: 160px; height: 9px; background: #e5e9f0; border-radius: 5px; display: inline-block; overflow: hidden; }
@@ -92,6 +94,7 @@ footer.pie button { border: 0; background: none; color: var(--gris); text-decora
 </head>
 <body>
 <header class="app">
+  <a id="volver" class="volver" href="../index.html" title="Volver al índice de prácticas" hidden>← Índice</a>
   <h1>Selectores CSS</h1>
   <span class="progreso"><span id="cuenta"></span><span class="barra"><i id="relleno"></i></span></span>
   <span id="aviso" role="status"></span>
@@ -103,6 +106,8 @@ footer.pie button { border: 0; background: none; color: var(--gris); text-decora
     <label class="boton" title="Recupera el avance de un fichero guardado">⬆ Cargar avance<input id="cargar" type="file" accept=".json,application/json" hidden></label>
   </div>
 </header>
+<script>/* «← Índice» solo si la página está dentro del repositorio (web o copia clonada/ZIP), no si es un fichero suelto */
+(function () { var l = location, f = l.pathname.split('/').pop(); if (/^https?:$/.test(l.protocol) ? /\/css-practica\//.test(l.pathname) : f === 'index.html') document.getElementById('volver').hidden = false; })();</script>
 <main>
   <aside class="lateral">
     <div class="filtros" id="filtros" role="group" aria-label="Filtrar niveles"></div>
