@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Práctica de CSS por niveles</title>
+<style>
+  :root { --borde:#e2e8f0; --gris:#64748b; --azul:#1d4ed8; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; color:#1e293b; background:#f8fafc; }
+  main { max-width: 860px; margin: 0 auto; padding: 36px 20px 48px; }
+  h1 { margin:0 0 6px; font-size:1.8rem; }
+  .sub { color:var(--gris); margin:0 0 26px; }
+  .tarjetas { display:grid; gap:14px; }
+  .tarjeta { display:grid; grid-template-columns:1fr auto; gap:6px 18px; align-items:center; background:#fff; border:1px solid var(--borde); border-radius:10px; padding:16px 18px; }
+  .tarjeta h2 { margin:0; font-size:1.2rem; }
+  .tarjeta p { margin:2px 0 0; color:#475569; font-size:.93rem; }
+  .botones { display:flex; gap:8px; flex-wrap:wrap; grid-row: span 2; grid-column: 2; }
+  a.b { text-decoration:none; border-radius:8px; padding:8px 14px; font-weight:600; font-size:.9rem; border:1px solid var(--azul); color:var(--azul); background:#fff; white-space:nowrap; }
+  a.b.p { background:var(--azul); color:#fff; }
+  a.b:hover { filter:brightness(.95); }
+  .nota { margin-top:26px; padding:14px 16px; background:#eff6ff; border:1px solid #bfdbfe; border-radius:10px; font-size:.92rem; }
+  .nota p { margin:0 0 6px; } .nota p:last-child { margin:0; }
+  @media (max-width:640px) { .tarjeta { grid-template-columns:1fr; } .botones { grid-column:1; grid-row:auto; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Práctica de CSS por niveles</h1>
+  <p class="sub">Tres aplicaciones para practicar escribiendo el código: ves el resultado que hay que conseguir, escribes el CSS y la página comprueba si el resultado es el mismo.</p>
+  <div class="tarjetas">
+    <section class="tarjeta">
+      <h2>Selectores CSS</h2>
+      <p>81 niveles: etiquetas, clases, combinadores, atributos, posición, estados, pseudoelementos y cascada.</p>
+      <div class="botones"><a class="b p" href="selectores/">Practicar</a><a class="b" href="descargas/selectores-css-guia.pdf">Guía (PDF)</a></div>
+    </section>
+    <section class="tarjeta">
+      <h2>Cajas CSS</h2>
+      <p>31 niveles: <code>margin</code>, <code>border</code>, <code>padding</code>, tamaños y <code>box-sizing</code>, con las medidas dibujadas.</p>
+      <div class="botones"><a class="b p" href="cajas/">Practicar</a><a class="b" href="descargas/cajas-css-guia.pdf">Guía (PDF)</a></div>
+    </section>
+    <section class="tarjeta">
+      <h2>Flex y Grid CSS</h2>
+      <p>41 niveles: ejes de Flexbox, reparto del espacio, rejillas de Grid y cómo colocar elementos.</p>
+      <div class="botones"><a class="b p" href="flex-grid/">Practicar</a><a class="b" href="descargas/flex-grid-css-guia.pdf">Guía (PDF)</a></div>
+    </section>
+  </div>
+  <div class="nota">
+    <p><strong>Sin cuentas ni datos.</strong> No se envía nada a ningún servidor: tu avance se guarda en tu navegador y puedes descargarlo como fichero para recuperarlo en otro equipo.</p>
+    <p><strong>Sin conexión.</strong> Cada aplicación es un único fichero HTML. <a href="descargas/css-practica.zip">Descarga las tres (ZIP)</a>, descomprime y abre el fichero que quieras en el navegador.</p>
+  </div>
+</main>
+</body>
+</html>
