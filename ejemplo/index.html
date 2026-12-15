@@ -18,7 +18,8 @@ button.primario:hover { background: #1e40af; }
 .espacio { flex: 1; }
 #reloj { font-variant-numeric: tabular-nums; font-weight: 600; }
 #reloj.tarde { color: #b91c1c; }
-#banderas { font-size: 13px; white-space: nowrap; }
+#banderas, #sesion { font-size: 13px; white-space: nowrap; }
+#sesion { color: #475569; }
 .ban.v { color: #16a34a; } .ban.r { color: #dc2626; } .ban { font-weight: 700; }
 .aviso { padding: 6px 14px; background: #fff8e1; border-bottom: 1px solid #f0dfa0; font-size: 13px; }
 nav { display: flex; gap: 4px; padding: 8px 14px 0; background: #f4f6f9; }
@@ -38,6 +39,7 @@ main iframe.fuera { left: -200vw; }
   <label>Versión <select id="version"></select></label>
   <label>Nombre o código <input id="quien" size="14" autocomplete="off"></label>
   <span id="reloj" role="timer"></span>
+  <span id="sesion" title="Tu sesión se guarda sola en este navegador: si se cierra o se recarga la página, sigue donde estaba"></span>
   <span id="banderas" title="Marcas de todos tus ejercicios: bandera verde = lista, roja = a revisar"></span>
   <span class="espacio"></span>
   <button id="entregar" class="primario" title="Genera el PDF de entrega, corregido y con la nota (solo en este ejemplo)">Entregar (PDF corregido)</button>
@@ -78,6 +80,7 @@ function pestanas() {
 // Los marcos inactivos no se ocultan con display:none (sin maquetación no se podría corregir): se apartan de la pantalla
 const muestra = () => ORDEN.forEach(k => marcos[k] && marcos[k].classList.toggle("fuera", k !== actual));
 function monta() {
+  cargaSesion();
   $("#cargando").hidden = false;
   ORDEN.forEach(k => { if (marcos[k]) marcos[k].remove(); });
   const cargas = ORDEN.map(k => new Promise(res => {
@@ -87,7 +90,7 @@ function monta() {
     $("main").append(f);
   }));
   pestanas(); muestra();
-  Promise.all(cargas).then(() => setTimeout(() => { $("#cargando").hidden = true; }, 300));
+  Promise.all(cargas).then(() => setTimeout(() => { if (ses && ses.ultima === null) { ses.ultima = instantanea(); guardaSesion(); } $("#cargando").hidden = true; }, 600));
 }
 
 // ---- reloj (hora real; con hora límite solo si la compilación la lleva)
@@ -103,6 +106,32 @@ function reloj() {
   $("#reloj").textContent = t;
 }
 setInterval(reloj, 20000); reloj();
+
+// ---- sesión: hora de inicio, entregas hechas y salidas de la pantalla; se guarda en el navegador y sobrevive a recargar o cerrar
+let ses = null, fuera = null;
+const SK = () => "examen-demo.sesion." + version;
+const instantanea = () => Object.keys(localStorage).filter(k => k.includes(".examen." + version)).sort().map(k => k + "=" + localStorage.getItem(k)).join("|");
+const guardaSesion = () => localStorage.setItem(SK(), JSON.stringify(ses));
+const hm = ms => new Date(ms).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
+function cargaSesion() {
+  try { ses = JSON.parse(localStorage.getItem(SK())); } catch (e) { ses = null; }
+  if (!ses) { ses = { inicio: Date.now(), salidas: [], entregas: [], ultima: null }; guardaSesion(); }
+  pintaSesion();
+}
+function pintaSesion() {
+  if (!ses) return;
+  const n = ses.entregas.length;
+  $("#sesion").textContent = `Inicio ${hm(ses.inicio)} · ${n ? n + (n === 1 ? " entrega hecha" : " entregas hechas") : "sin entregar"}`;
+}
+const sucio = () => !!ses && ses.ultima !== null && instantanea() !== ses.ultima;
+function vigila() {      // ¿se ha ido de la pantalla? (otra pestaña, otra ventana)
+  const ausente = document.hidden || !document.hasFocus();
+  if (ausente && !fuera) fuera = Date.now();
+  else if (!ausente && fuera) { const s = Math.round((Date.now() - fuera) / 1000); if (s >= 3 && ses) { ses.salidas.push({ t: fuera, s }); guardaSesion(); } fuera = null; }
+}
+setInterval(vigila, 1000);
+window.addEventListener("beforeunload", e => { if (sucio()) { e.preventDefault(); e.returnValue = ""; } });
+setInterval(() => { pintaSesion(); }, 20000);
 
 // ---- banderas: cuántos ejercicios están listos (verde) y cuántos a revisar (rojo), en las cuatro partes
 function banderas() {
@@ -135,11 +164,16 @@ async function informeEntrega() {
   cuerpo += `<h2>${esc(D.titulos.usab)}</h2><table><tr><th style="width:16%">Elemento</th><th>Tus respuestas y las correctas</th><th style="width:11%">Puntos</th></tr>` +
     res.usab.map(x => `<tr><td><b>${esc(x.id)}</b>${insignia(x.marca)}</td><td>${x.tipo === "pregunta" ? "<b>" + rico(x.titulo) + "</b>" : "<b>" + esc(x.titulo) + "</b>"}${x.html}</td><td><b>${coma(x.puntos)}</b> / ${coma(x.max)}</td></tr>`).join("") + "</table>";
   const todas = [...css, ...res.usab], nL = todas.filter(x => x.marca === "domino").length, nR = todas.filter(x => x.marca === "repasar").length;
-  const contenido = JSON.stringify({ quien, version, cuando, marcas: Object.fromEntries(todas.map(x => [x.id, x.marca || ""])), css: Object.fromEntries(css.map(n => [n.id, n.css])), usab: res.usab.map(x => [x.id, x.puntos]) });
+  const n = ses.entregas.length + 1, previas = ses.entregas.slice(), totSalidas = ses.salidas.reduce((a, x) => a + x.s, 0), dur = Math.round((Date.now() - ses.inicio) / 60000);
+  const sesion = { inicio: hm(ses.inicio), entrega: n, duracionMin: dur, salidas: ses.salidas.length, segFuera: totSalidas, anteriores: previas.map(e => [e.n, hm(e.t), e.h]) };
+  const contenido = JSON.stringify({ quien, version, cuando, sesion, marcas: Object.fromEntries(todas.map(x => [x.id, x.marca || ""])), css: Object.fromEntries(css.map(n => [n.id, n.css])), usab: res.usab.map(x => [x.id, x.puntos]) });
   const h = await huella(contenido);
-  return `<!doctype html><meta charset="utf-8"><title>Entrega · ${esc(quien)}</title><style>${ESTILO}${ESTILO2}</style>
-<h1>Entrega de la prueba (ejemplo)</h1><div class="sub">${esc(quien)} · Versión ${esc(version)} · ${esc(cuando)}</div>
-<p class="nota">Nota: ${coma(p1 + p2)} / 10 &nbsp;·&nbsp; Parte 1 · CSS: ${coma(p1)} / ${coma(PUNTOS_PARTE1)} (${bien} de ${css.length} niveles correctos) &nbsp;·&nbsp; Parte 2 · Usabilidad: ${coma(p2)} / ${coma(PUNTOS_PARTE2)}</p><p class="sub">Marcas al entregar: <span class="ban v">⚑</span> ${nL} listos · <span class="ban r">⚑</span> ${nR} a revisar · ${todas.length - nL - nR} sin marcar</p>${cuerpo}
+  ses.entregas.push({ n, t: Date.now(), h: h.slice(0, 12) }); ses.ultima = instantanea(); guardaSesion(); pintaSesion();
+  const tablaSesion = `<h2>Sesión</h2><p class="sub">Inicio ${hm(ses.inicio - 0)} · duración hasta esta entrega: ${dur} min · salidas de la pantalla: ${ses.salidas.length}${ses.salidas.length ? " (" + coma(totSalidas / 60) + " min fuera en total)" : ""}</p>` +
+    (previas.length ? `<table><tr><th>Entrega anterior</th><th>Hora</th><th>Huella (inicio)</th></tr>${previas.map(e => `<tr><td>n.º ${e.n}</td><td>${hm(e.t)}</td><td>${e.h}</td></tr>`).join("")}</table><p class="sub">Vale la última entrega.</p>` : "");
+  return `<!doctype html><meta charset="utf-8"><title>Entrega ${n} · ${esc(quien)}</title><style>${ESTILO}${ESTILO2}</style>
+<h1>Entrega n.º ${n} de la prueba (ejemplo)</h1><div class="sub">${esc(quien)} · Versión ${esc(version)} · ${esc(cuando)}</div>
+<p class="nota">Nota: ${coma(p1 + p2)} / 10 &nbsp;·&nbsp; Parte 1 · CSS: ${coma(p1)} / ${coma(PUNTOS_PARTE1)} (${bien} de ${css.length} niveles correctos) &nbsp;·&nbsp; Parte 2 · Usabilidad: ${coma(p2)} / ${coma(PUNTOS_PARTE2)}</p><p class="sub">Marcas al entregar: <span class="ban v">⚑</span> ${nL} listos · <span class="ban r">⚑</span> ${nR} a revisar · ${todas.length - nL - nR} sin marcar</p>${cuerpo}${tablaSesion}
 <p class="pie">En la prueba real este documento no lleva corrección ni nota: solo lo entregado, la hora y esta huella. Huella SHA-256: ${h}</p>`;
 }
 const rico = t => esc(t).replace(/(&lt;[^&]*?&gt;)/g, "<code>$1</code>");
