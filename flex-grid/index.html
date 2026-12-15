@@ -97,6 +97,14 @@ details.modelo[open] > summary { border-bottom-left-radius: 0; border-bottom-rig
 .modelo-nota { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 6px; padding: 6px 10px; }
 .modelo-controles { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 14px; font-size: .84rem; margin-top: 6px; }
 .modelo-controles label { display: flex; align-items: center; gap: 6px; }
+.modelo-controles .prop { display: flex; align-items: center; gap: 5px; min-width: 0; }
+.modelo-controles .prop label { flex: none; min-width: 0; }
+.modelo-controles .prop > select { margin-left: 2px; }
+button.info { flex: none; width: 18px; height: 18px; padding: 0; border-radius: 50%; border: 1px solid var(--azul); background: #fff; color: var(--azul); font: italic 700 .72rem/1 Georgia, serif; cursor: pointer; }
+button.info:hover, button.info[aria-expanded="true"] { background: var(--azul); color: #fff; }
+#tipProp { position: fixed; z-index: 60; max-width: 290px; background: #1e293b; color: #fff; padding: 8px 11px; border-radius: 7px; font-size: .82rem; line-height: 1.35; box-shadow: 0 4px 14px rgba(0,0,0,.28); }
+#tipProp b { display: block; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .8rem; color: #93c5fd; margin-bottom: 2px; }
+#tipProp code { background: rgba(255,255,255,.16); color: #fff; padding: 0 4px; border-radius: 3px; }
 .modelo-controles input[type=range] { flex: 1; min-width: 60px; }
 .modelo-controles output { min-width: 22px; text-align: right; font-weight: 600; }
 .modelo-controles select { font: inherit; font-size: .82rem; max-width: 150px; }
@@ -146,11 +154,11 @@ details.modelo[open] > summary { border-bottom-left-radius: 0; border-bottom-rig
         <li><span style="background:#c2410c"></span><div><b>Eje transversal</b>: el perpendicular. Lo alinea <code>align-items</code>.</div></li>
       </ul>
       <div class="modelo-controles">
-        <label>flex-direction <select id="pf_dir" class="pf"><option>row</option><option>row-reverse</option><option>column</option><option>column-reverse</option></select></label>
-        <label>flex-wrap <select id="pf_wrap" class="pf"><option>nowrap</option><option>wrap</option></select></label>
-        <label>justify-content <select id="pf_jc" class="pf"><option>flex-start</option><option>center</option><option>flex-end</option><option>space-between</option><option>space-around</option><option>space-evenly</option></select></label>
-        <label>align-items <select id="pf_ai" class="pf"><option>stretch</option><option>flex-start</option><option>center</option><option>flex-end</option><option>baseline</option></select></label>
-        <label>gap <input type="range" id="pf_gap" class="pf" min="0" max="30" value="10"> <output id="pfo_gap"></output></label>
+        <div class="prop"><label for="pf_dir">flex-direction</label><button type="button" class="info" data-k="pf_dir" data-n="flex-direction" aria-label="Qué hace flex-direction" aria-expanded="false">i</button><select id="pf_dir" class="pf"><option>row</option><option>row-reverse</option><option>column</option><option>column-reverse</option></select></div>
+        <div class="prop"><label for="pf_wrap">flex-wrap</label><button type="button" class="info" data-k="pf_wrap" data-n="flex-wrap" aria-label="Qué hace flex-wrap" aria-expanded="false">i</button><select id="pf_wrap" class="pf"><option>nowrap</option><option>wrap</option></select></div>
+        <div class="prop"><label for="pf_jc">justify-content</label><button type="button" class="info" data-k="pf_jc" data-n="justify-content" aria-label="Qué hace justify-content" aria-expanded="false">i</button><select id="pf_jc" class="pf"><option>flex-start</option><option>center</option><option>flex-end</option><option>space-between</option><option>space-around</option><option>space-evenly</option></select></div>
+        <div class="prop"><label for="pf_ai">align-items</label><button type="button" class="info" data-k="pf_ai" data-n="align-items" aria-label="Qué hace align-items" aria-expanded="false">i</button><select id="pf_ai" class="pf"><option>stretch</option><option>flex-start</option><option>center</option><option>flex-end</option><option>baseline</option></select></div>
+        <div class="prop"><label for="pf_gap">gap</label><button type="button" class="info" data-k="pf_gap" data-n="gap" aria-label="Qué hace gap" aria-expanded="false">i</button><input type="range" id="pf_gap" class="pf" min="0" max="30" value="10"> <output id="pfo_gap"></output></div>
       </div>
       <div class="marco-ejes">
         <span></span><span id="pfEjeH" class="eje-h"></span>
@@ -165,11 +173,11 @@ details.modelo[open] > summary { border-bottom-left-radius: 0; border-bottom-rig
         <li><span style="background:#a9c75b"></span><div><b>fr</b>: una fracción del espacio libre. <code>repeat(3, 1fr)</code> son tres columnas iguales.</div></li>
       </ul>
       <div class="modelo-controles">
-        <label>grid-template-columns <select id="pg_cols" class="pg"><option>repeat(3, 1fr)</option><option>1fr 2fr</option><option>100px 1fr</option><option>repeat(2, 120px)</option><option>repeat(auto-fill, minmax(90px, 1fr))</option></select></label>
-        <label>gap <input type="range" id="pg_gap" class="pg" min="0" max="24" value="10"> <output id="pgo_gap"></output></label>
-        <label>justify-items <select id="pg_ji" class="pg"><option>stretch</option><option>start</option><option>center</option><option>end</option></select></label>
-        <label>align-items <select id="pg_ai" class="pg"><option>stretch</option><option>start</option><option>center</option><option>end</option></select></label>
-        <label>justify-content <select id="pg_jc" class="pg"><option>start</option><option>center</option><option>end</option><option>space-between</option><option>space-around</option><option>space-evenly</option></select></label>
+        <div class="prop"><label for="pg_cols">grid-template-columns</label><button type="button" class="info" data-k="pg_cols" data-n="grid-template-columns" aria-label="Qué hace grid-template-columns" aria-expanded="false">i</button><select id="pg_cols" class="pg"><option>repeat(3, 1fr)</option><option>1fr 2fr</option><option>100px 1fr</option><option>repeat(2, 120px)</option><option>repeat(auto-fill, minmax(90px, 1fr))</option></select></div>
+        <div class="prop"><label for="pg_gap">gap</label><button type="button" class="info" data-k="pg_gap" data-n="gap" aria-label="Qué hace gap" aria-expanded="false">i</button><input type="range" id="pg_gap" class="pg" min="0" max="24" value="10"> <output id="pgo_gap"></output></div>
+        <div class="prop"><label for="pg_ji">justify-items</label><button type="button" class="info" data-k="pg_ji" data-n="justify-items" aria-label="Qué hace justify-items" aria-expanded="false">i</button><select id="pg_ji" class="pg"><option>stretch</option><option>start</option><option>center</option><option>end</option></select></div>
+        <div class="prop"><label for="pg_ai">align-items</label><button type="button" class="info" data-k="pg_ai" data-n="align-items" aria-label="Qué hace align-items" aria-expanded="false">i</button><select id="pg_ai" class="pg"><option>stretch</option><option>start</option><option>center</option><option>end</option></select></div>
+        <div class="prop"><label for="pg_jc">justify-content</label><button type="button" class="info" data-k="pg_jc" data-n="justify-content" aria-label="Qué hace justify-content" aria-expanded="false">i</button><select id="pg_jc" class="pg"><option>start</option><option>center</option><option>end</option><option>space-between</option><option>space-around</option><option>space-evenly</option></select></div>
       </div>
       <iframe id="pgFrame" title="Grid de prueba" sandbox="allow-same-origin"></iframe>
       <pre class="modelo-css" id="pgCss"></pre>
@@ -1756,6 +1764,47 @@ $("#demos").addEventListener("toggle", async () => {
 });
 document.querySelectorAll("#demos .pf").forEach(x => x.addEventListener("input", playFlex));
 document.querySelectorAll("#demos .pg").forEach(x => x.addEventListener("input", playGrid));
+
+
+// ---------------------------------------------------------------- «i» de cada propiedad del desplegable: tooltip breve al pulsar
+const AYUDA = {
+  pf_dir: "Dirección del <b>eje principal</b>: <code>row</code> (fila, por defecto) o <code>column</code> (columna). Con <code>-reverse</code> el orden visual se invierte.",
+  pf_wrap: "Si los elementos se quedan en una sola línea (<code>nowrap</code>, aunque se aprieten) o pasan a la siguiente cuando no caben (<code>wrap</code>).",
+  pf_jc: "Reparte los elementos a lo largo del <b>eje principal</b>: al principio, al centro, al final o con espacio entre ellos (<code>space-*</code>).",
+  pf_ai: "Alinea los elementos en el <b>eje transversal</b>: arriba, centro, abajo, estirados (<code>stretch</code>) o por la línea base del texto.",
+  pf_gap: "Hueco fijo entre elementos. Sustituye a los márgenes para separar sin tocar los bordes del contenedor.",
+  pg_cols: "Define las <b>columnas</b>: cuántas y de qué ancho. <code>1fr</code> es una fracción del espacio libre; <code>repeat(3, 1fr)</code>, tres columnas iguales.",
+  pg_gap: "Hueco entre filas y columnas de la rejilla.",
+  pg_ji: "Alinea cada elemento <b>horizontalmente</b> dentro de su celda: al principio, al centro, al final o estirado (<code>stretch</code>).",
+  pg_ai: "Alinea cada elemento <b>verticalmente</b> dentro de su celda: al principio, al centro, al final o estirado (<code>stretch</code>).",
+  pg_jc: "Reparte las <b>columnas</b> dentro del contenedor cuando sobra ancho. Solo se nota si las columnas no lo ocupan todo (por ejemplo, <code>100px 1fr</code> no; <code>repeat(2, 120px)</code> sí)."
+};
+const tip = document.createElement("div");
+tip.id = "tipProp"; tip.setAttribute("role", "tooltip"); tip.hidden = true; document.body.append(tip);
+let tipBtn = null;
+function cierraTip(devuelveFoco) {
+  if (tipBtn) { tipBtn.setAttribute("aria-expanded", "false"); tipBtn.removeAttribute("aria-describedby"); if (devuelveFoco) tipBtn.focus(); }
+  tip.hidden = true; tipBtn = null;
+}
+function abreTip(b) {
+  cierraTip();
+  tipBtn = b;
+  tip.innerHTML = `<b>${b.dataset.n}</b>${AYUDA[b.dataset.k]}`;
+  tip.hidden = false;
+  const r = b.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
+  tip.style.left = Math.max(8, Math.min(r.left - 8, innerWidth - w - 8)) + "px";
+  tip.style.top = (r.bottom + 6 + h > innerHeight - 8 ? Math.max(8, r.top - 6 - h) : r.bottom + 6) + "px";
+  b.setAttribute("aria-expanded", "true"); b.setAttribute("aria-describedby", "tipProp");
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("button.info");
+  if (b) { b === tipBtn ? cierraTip() : abreTip(b); return; }
+  if (!e.target.closest("#tipProp")) cierraTip();
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape" && tipBtn) cierraTip(true); });
+window.addEventListener("resize", () => cierraTip());
+window.addEventListener("scroll", () => cierraTip(), true);
+$("#demos").addEventListener("toggle", () => cierraTip());
 
 // Para las pruebas automáticas (test.py): no se usa en clase.
 window.CSSN = { niveles, ir, editor, evalua: css => cargado.then(() => evalua(niveles[idx], css)), estado: () => estado, playFlex, playGrid };
