@@ -111,6 +111,19 @@ dialog.atajos td { padding: 4px 6px; border-bottom: 1px solid #eef2f7; vertical-
 dialog.atajos td:first-child { white-space: nowrap; }
 dialog.atajos kbd { background: #f1f4f8; border: 1px solid var(--borde); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; font: 12px ui-monospace, Menlo, Consolas, monospace; }
 dialog.atajos .pie { padding: 8px 16px 12px; text-align: right; }
+
+#panel-chuleta { position: fixed; inset: 0 0 0 auto; margin: 0; width: min(430px, 100vw); height: 100vh; padding: 0; border: 0; border-left: 1px solid #c5ccd8; background: #fff; color: #1a1a1a; box-shadow: -8px 0 28px #0003; font-size: 13px; line-height: 1.35; flex-direction: column; }
+#panel-chuleta:popover-open { display: flex; }
+#panel-chuleta.izq { inset: 0 auto 0 0; border-left: 0; border-right: 1px solid #c5ccd8; box-shadow: 8px 0 28px #0003; }
+#panel-chuleta .cab { display: flex; gap: 6px; align-items: center; padding: 8px 12px; border-bottom: 1px solid #e2e6ec; }
+#panel-chuleta .cab b { margin-right: auto; font-size: 14px; }
+#panel-chuleta .cuerpo { overflow: auto; padding: 0 12px 20px; }
+.chuleta h3 { margin: 14px 0 4px; font-size: 12px; letter-spacing: .05em; text-transform: uppercase; color: #2b4a8a; }
+.chuleta table { border-collapse: collapse; width: 100%; }
+.chuleta td { padding: 3px 4px; vertical-align: top; border-bottom: 1px solid #eef0f4; }
+.chuleta td:first-child { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; width: 42%; word-break: break-word; }
+.chuleta p { margin: 4px 0; }
+html.oscuro #panel-chuleta { filter: invert(1) hue-rotate(180deg); }
 </style>
 </head>
 <body>
@@ -122,12 +135,70 @@ dialog.atajos .pie { padding: 8px 16px 12px; text-align: right; }
   <div class="herramientas">
     <button id="continuar" class="primario" title="Ir al primer nivel que aún no has superado">Continuar ▶</button>
     <button id="repaso" title="Un nivel de los que ya has superado, al azar">🎲 Repaso</button>
+    <button id="chuleta" title="Lo esencial, para recordar">📋 Chuleta</button>
     <button id="modo" title="Modo oscuro">🌙</button>
     <button id="guia" title="Descarga un PDF con todo lo que se practica aquí">📄 Guía (PDF)</button>
     <button id="guardar" title="Descarga un fichero con tu avance">⬇ Guardar avance</button>
     <label class="boton" title="Recupera el avance de un fichero guardado">⬆ Cargar avance<input id="cargar" type="file" accept=".json,application/json" hidden></label>
   </div>
 </header>
+<aside id="panel-chuleta" popover="manual" data-inicio="ch-selectores"><div class="cab"><b>📋 Chuleta</b><button class="lado" title="Pasar a la otra mitad de la pantalla">⇄</button><button class="cierra" title="Cerrar (Esc)">✕</button></div><div class="cuerpo">
+<section class="chuleta" id="ch-selectores"><h3>Selectores</h3><table>
+<tr><td>p</td><td>todas las &lt;p&gt;</td></tr>
+<tr><td>.c &nbsp; #i</td><td>clase · id</td></tr>
+<tr><td>p.c</td><td>&lt;p&gt; con la clase c (pegado = el mismo elemento)</td></tr>
+<tr><td>a b</td><td>b dentro de a</td></tr>
+<tr><td>a &gt; b</td><td>b hijo directo de a</td></tr>
+<tr><td>a, b</td><td>a o b</td></tr>
+<tr><td>a + b</td><td>b justo después de a</td></tr>
+<tr><td>a ~ b</td><td>todos los b después de a</td></tr>
+<tr><td>[x] &nbsp; [x="v"]</td><td>tiene x · x vale v</td></tr>
+<tr><td>[x^="v"] [x$="v"] [x*="v"]</td><td>empieza · acaba · contiene</td></tr>
+<tr><td>:first-child :last-child :only-child</td><td>primero · último · único</td></tr>
+<tr><td>:nth-child(2) (odd) (even) (3n+1)</td><td>posición 2 · impares · pares · 1.º, 4.º, 7.º…</td></tr>
+<tr><td>:first-of-type :last-of-type</td><td>primero · último de su etiqueta</td></tr>
+<tr><td>:not(sel)</td><td>los que no cumplen sel</td></tr>
+<tr><td>:hover :focus :checked</td><td>ratón encima · con foco · marcado</td></tr>
+<tr><td>::before ::after</td><td>antes · después (necesita content: "…")</td></tr>
+<tr><td>gana</td><td>!important &gt; #id &gt; .clase, [x], :estado &gt; etiqueta; si empatan, la última</td></tr>
+</table></section>
+<section class="chuleta" id="ch-caja"><h3>Cajas</h3><table>
+<tr><td>caja</td><td>contenido + padding + border + margin</td></tr>
+<tr><td>border: 2px solid red</td><td>grosor estilo color (solid · dashed · dotted)</td></tr>
+<tr><td>margin · padding</td><td>1 valor: los 4 · 2: ↕ ↔ · 4: ↑ → ↓ ←</td></tr>
+<tr><td>content-box</td><td>width = solo el contenido</td></tr>
+<tr><td>border-box</td><td>width incluye padding y borde</td></tr>
+<tr><td>ancho total</td><td>width + 2·padding + 2·borde (+ 2·margen)</td></tr>
+<tr><td>margin: 0 auto</td><td>centra (con width)</td></tr>
+<tr><td>márgenes verticales seguidos</td><td>no se suman: vale el mayor</td></tr>
+<tr><td>display: inline-block</td><td>cajas con ancho, una al lado de otra</td></tr>
+<tr><td>px · rem · em · %</td><td>fijo · de 16 px · de la letra del elemento · del padre</td></tr>
+</table></section>
+<section class="chuleta" id="ch-flex"><h3>Flexbox</h3><table>
+<tr><td>display: flex</td><td>en el contenedor; los hijos directos se colocan en un eje</td></tr>
+<tr><td>flex-direction</td><td>row (por defecto) · column (intercambia los ejes)</td></tr>
+<tr><td>justify-content</td><td>eje principal: flex-start · center · flex-end · space-between · space-around · space-evenly</td></tr>
+<tr><td>align-items</td><td>eje transversal: stretch · flex-start · center · flex-end</td></tr>
+<tr><td>flex-wrap · gap</td><td>nowrap | wrap · hueco: gap: 16px</td></tr>
+<tr><td>flex: 1</td><td>en el hijo: reparte el espacio libre a partes iguales</td></tr>
+<tr><td>flex: 1 1 160px</td><td>crece · encoge · base</td></tr>
+<tr><td>margin-left: auto</td><td>empuja al otro lado</td></tr>
+<tr><td>align-self · order</td><td>alinear a uno · cambiar su posición (order: -1 = primero)</td></tr>
+</table></section>
+<section class="chuleta" id="ch-grid"><h3>Grid</h3><table>
+<tr><td>display: grid</td><td>en el contenedor</td></tr>
+<tr><td>grid-template-columns</td><td>100px 1fr 2fr · repeat(3, 1fr) · repeat(auto-fill, minmax(100px, 1fr))</td></tr>
+<tr><td>grid-template-rows · gap</td><td>igual para filas · hueco entre filas y columnas</td></tr>
+<tr><td>grid-column: span 2</td><td>en el hijo: ocupa 2 columnas (grid-row igual)</td></tr>
+<tr><td>grid-column: 1 / 3</td><td>de la línea 1 a la 3 (columnas 1 y 2); 1 / -1 = toda la fila</td></tr>
+<tr><td>grid-template-areas</td><td>"cab cab" "lat pri" "pie pie" · en el hijo: grid-area: lat</td></tr>
+<tr><td>justify-items · align-items</td><td>cada elemento en su celda: stretch · start · center · end</td></tr>
+<tr><td>place-items: center</td><td>centra en las dos direcciones</td></tr>
+<tr><td>justify-content · align-content</td><td>la rejilla entera dentro del contenedor</td></tr>
+</table></section>
+
+</div></aside>
+
 <script>/* «← Índice» solo si la página está dentro del repositorio (web o copia clonada/ZIP), no si es un fichero suelto */
 (function () { var l = location, f = l.pathname.split('/').pop(); if (/^https?:$/.test(l.protocol) ? /\/css-practica\//.test(l.pathname) : f === 'index.html') document.getElementById('volver').hidden = false; })();</script>
 <main>
@@ -2148,6 +2219,16 @@ window.CSSN = { niveles, ir, editor, responde, evalua: css => cargado.then(() =>
 
 // Empieza por el primer nivel sin superar
 ir(Math.max(0, niveles.findIndex(n => !superado(n))));
+
+// Chuleta: panel lateral con lo esencial para recordar (texto común en materiales/chuletas/)
+{
+  const pn = document.getElementById("panel-chuleta"), bt = document.getElementById("chuleta");
+  const abre = () => { pn.showPopover(); const s = pn.querySelector("#" + pn.dataset.inicio); if (s) { const c = pn.querySelector(".cuerpo"); c.scrollTop += s.getBoundingClientRect().top - c.getBoundingClientRect().top - 4; } };
+  bt.onclick = () => pn.matches(":popover-open") ? pn.hidePopover() : abre();
+  pn.querySelector(".cierra").onclick = () => pn.hidePopover();
+  pn.querySelector(".lado").onclick = () => pn.classList.toggle("izq");
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && pn.matches(":popover-open")) pn.hidePopover(); });
+}
 
 </script>
 </body>
