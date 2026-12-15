@@ -1,12 +1,13 @@
 # Práctica de CSS por niveles
 
-Tres aplicaciones web para practicar CSS escribiendo el código y comparando el resultado con el objetivo.
+Cuatro aplicaciones web: tres para practicar CSS escribiendo el código y comparando el resultado con el objetivo, y una para estudiar usabilidad comparando lo mal y lo bien hecho.
 
 | Aplicación | Niveles | Online | Guía en PDF |
 |---|---|---|---|
 | **Selectores CSS** | 81 | [selectores/](https://javilukt.github.io/css-practica/selectores/) | [descargas/selectores-css-guia.pdf](descargas/selectores-css-guia.pdf) |
 | **Cajas CSS** | 31 | [cajas/](https://javilukt.github.io/css-practica/cajas/) | [descargas/cajas-css-guia.pdf](descargas/cajas-css-guia.pdf) |
 | **Flex y Grid CSS** | 41 | [flex-grid/](https://javilukt.github.io/css-practica/flex-grid/) | [descargas/flex-grid-css-guia.pdf](descargas/flex-grid-css-guia.pdf) |
+| **Usabilidad: mira mal, mira bien y toca** | 47 casos + 37 preguntas | [usabilidad/](https://javilukt.github.io/css-practica/usabilidad/) | [descargas/usabilidad-guia.pdf](descargas/usabilidad-guia.pdf) |
 
 Página de inicio: <https://javilukt.github.io/css-practica/>
 
@@ -20,7 +21,7 @@ No hay nada que instalar: cada aplicación es **un único fichero HTML** que fun
 
 1. Descarga [`descargas/css-practica.zip`](https://github.com/javilukt/css-practica/raw/main/descargas/css-practica.zip) (≈ 2 MB).
 2. Descomprímelo en cualquier carpeta.
-3. Abre `index.html` con doble clic: es la misma portada de la web, con las tres aplicaciones y sus guías. Cada aplicación tiene un botón «← Índice» para volver a ella.
+3. Abre `index.html` con doble clic: es la misma portada de la web, con las cuatro aplicaciones y sus guías. Cada aplicación tiene un botón «← Índice» para volver a ella.
 
 **Opción 2 · Clonar el repositorio**
 
@@ -29,7 +30,7 @@ git clone https://github.com/javilukt/css-practica.git
 cd css-practica
 ```
 
-Abre `index.html` en el navegador: es la portada con las tres aplicaciones.
+Abre `index.html` en el navegador: es la portada con las cuatro aplicaciones.
 
 **Notas**
 
