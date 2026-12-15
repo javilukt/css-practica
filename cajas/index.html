@@ -145,7 +145,14 @@ dialog.atajos .pie { padding: 8px 16px 12px; text-align: right; }
 #panel-chuleta .cuerpo { user-select: none; -webkit-user-select: none; }
 .chuleta img { display: block; width: 100%; margin-top: 8px; -webkit-user-drag: none; pointer-events: none; }
 
-body.examen #continuar, body.examen #repaso, body.examen #guia, body.examen #guardar, body.examen label.boton, body.examen #comprobar, body.examen #pista, body.examen #verSol, body.examen #siguiente, body.examen #ver-atajos, body.examen #filtros, body.examen #marcas, body.examen .reinicia, body.examen #modelo, body.examen #demos, body.examen #solucion, body.examen #resultado, body.examen .volver, body.examen .progreso { display: none !important; }
+body.examen #continuar, body.examen #repaso, body.examen #guia, body.examen #guardar, body.examen label.boton, body.examen #comprobar, body.examen #pista, body.examen #verSol, body.examen #siguiente, body.examen #ver-atajos, body.examen #filtros, body.examen .reinicia, body.examen #modelo, body.examen #demos, body.examen #solucion, body.examen #resultado, body.examen .volver, body.examen .progreso { display: none !important; }
+.ban { font-weight: 700; }
+.ban.v { color: #16a34a; } .ban.r { color: #dc2626; }
+body.examen nav.niveles .chips button.m-domino::after { content: "⚑"; top: -9px; right: -5px; font-size: 15px; color: #16a34a; }
+body.examen nav.niveles .chips button.m-repasar::after { content: "⚑"; top: -9px; right: -5px; font-size: 15px; color: #dc2626; }
+body.examen .marcas button.on[data-m="domino"] { background: #dcfce7; border-color: #4ade80; color: #14532d; font-weight: 600; }
+body.examen .marcas button.on[data-m="repasar"] { background: #fee2e2; border-color: #f87171; color: #7f1d1d; font-weight: 600; }
+body.examen nav.niveles summary .mt.d { color: #16a34a; } body.examen nav.niveles summary .mt.r { color: #dc2626; }
 </style>
 </head>
 <body>
@@ -1676,8 +1683,9 @@ function marca(tipo) {
 }
 
 // ---------------------------------------------------------------- progreso
-const marcasTramo = ns => {   // cuántos «lo doy por superado» (★) y «para repasar» (🚩) hay en el bloque
+const marcasTramo = ns => {   // cuántos «lo doy por superado» (★) y «para repasar» (🚩) hay en el bloque; en el examen, banderas verdes (listas) y rojas (a revisar)
   const d = ns.filter(n => marcaDe(n) === "domino").length, r = ns.filter(n => marcaDe(n) === "repasar").length;
+  if (EX) return (d ? `<span class="mt d" title="Listos">⚑ ${d}</span>` : "") + (r ? `<span class="mt r" title="A revisar">⚑ ${r}</span>` : "");
   return (d ? `<span class="mt d" title="Los que das por superados">★ ${d}</span>` : "") + (r ? `<span class="mt r" title="Los que has marcado para repasar">🚩 ${r}</span>` : "");
 };
 const delTramo = t => niveles.filter(n => n.tramo === t.id);
@@ -2004,6 +2012,7 @@ ir(Math.max(0, niveles.findIndex(n => !superado(n))));
 // Modo examen: lo activa la página que envuelve la app (window.__EXAMEN = {v, ids}); sin ella, la app es la de práctica
 if (EX) {
   document.body.classList.add("examen");
+  { const m = document.getElementById("marcas"); m.querySelector('[data-m="domino"]').innerHTML = '<span class="ban v">⚑</span> Lista'; m.querySelector('[data-m="repasar"]').innerHTML = '<span class="ban r">⚑</span> A revisar'; m.querySelector('[data-m="domino"]').title = "Ya lo tienes terminado"; m.querySelector('[data-m="repasar"]').title = "Vuelve a él antes de entregar";  const ley = document.querySelector(".leyenda"); if (ley) ley.innerHTML = '<span class="ban v">⚑</span> Lista · <span class="ban r">⚑</span> A revisar (márcalo debajo del título de cada ejercicio)'; }
   const escrito = n => estado.escritos[n.id] !== undefined ? estado.escritos[n.id] : (n.inicial || "");
   window.EXAMEN_API = {
     ids: niveles.map(n => n.id),
@@ -2013,11 +2022,12 @@ if (EX) {
       for (let i = 0; i < niveles.length; i++) {
         const n = niveles[i]; ir(i); await cargado;
         const r = evalua(n, escrito(n));
-        salida.push({ id: n.id, titulo: n.titulo, encargo: n.encargo, css: escrito(n), ok: r.ok, vacio: r.vacio, total: r.total, malos: r.difs.length, ref: n.ref });
+        salida.push({ id: n.id, titulo: n.titulo, encargo: n.encargo, css: escrito(n), ok: r.ok, vacio: r.vacio, total: r.total, malos: r.difs.length, ref: n.ref, marca: marcaDe(n) });
       }
       ir(actual); await cargado; return salida;
     },
-    soluciones: () => niveles.map(n => ({ id: n.id, titulo: n.titulo, encargo: n.encargo, ref: n.ref }))
+    soluciones: () => niveles.map(n => ({ id: n.id, titulo: n.titulo, encargo: n.encargo, ref: n.ref, marca: marcaDe(n) })),
+    marcas: () => ({ lista: niveles.filter(n => marcaDe(n) === "domino").length, revisar: niveles.filter(n => marcaDe(n) === "repasar").length, total: niveles.length })
   };
 }
 
