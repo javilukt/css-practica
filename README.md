@@ -7,7 +7,7 @@ Cuatro aplicaciones web: tres para practicar CSS escribiendo el código y compar
 | **Selectores CSS** | 81 | [selectores/](https://javilukt.github.io/css-practica/selectores/) | [descargas/selectores-css-guia.pdf](descargas/selectores-css-guia.pdf) |
 | **Cajas CSS** | 31 | [cajas/](https://javilukt.github.io/css-practica/cajas/) | [descargas/cajas-css-guia.pdf](descargas/cajas-css-guia.pdf) |
 | **Flex y Grid CSS** | 41 | [flex-grid/](https://javilukt.github.io/css-practica/flex-grid/) | [descargas/flex-grid-css-guia.pdf](descargas/flex-grid-css-guia.pdf) |
-| **Usabilidad: mira mal, mira bien y toca** | 47 casos + 4 auditorías + 37 preguntas | [usabilidad/](https://javilukt.github.io/css-practica/usabilidad/) | [descargas/usabilidad-guia.pdf](descargas/usabilidad-guia.pdf) |
+| **Usabilidad** | 47 casos + 4 auditorías + 37 preguntas | [usabilidad/](https://javilukt.github.io/css-practica/usabilidad/) | [descargas/usabilidad-guia.pdf](descargas/usabilidad-guia.pdf) |
 
 Página de inicio: <https://javilukt.github.io/css-practica/>
 
