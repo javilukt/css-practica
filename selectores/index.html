@@ -51,6 +51,7 @@ section.nivel > .panel:first-child { display: flex; flex-direction: column; }
 .visor { position: relative; flex: 1 1 auto; min-height: clamp(320px, 55vh, 720px); border: 1px solid var(--borde); border-radius: 6px; background: #fff; overflow: hidden; }
 .visor > * { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #fff; }
 .visor > .oculto { visibility: hidden; pointer-events: none; }
+.visor > #imgObj { object-fit: contain; object-position: top left; user-select: none; -webkit-user-drag: none; }
 .visor pre { margin: 0; padding: 12px; overflow: auto; font: 13px/1.45 ui-monospace, Menlo, Consolas, monospace; background: #0f172a; color: #e2e8f0; }
 #editor { height: clamp(220px, 34vh, 560px); min-height: 140px; resize: vertical; overflow: hidden; border-radius: 6px; }
 #editor .cm-editor { height: 100%; border-radius: 6px; font-size: 14.5px; border: 1px solid #1e1e1e; }
@@ -1908,9 +1909,22 @@ function aviso(t) {
 }
 
 // ---------------------------------------------------------------- niveles
+// Objetivo como imagen (solo examen): en lugar del marco vivo, una captura hecha de antemano; así el CSS de referencia no está en la página
+function imgObjetivo(cual) {
+  if (!EX || !EX.obj) return;
+  let im = document.getElementById("imgObj");
+  if (!im) { im = document.createElement("img"); im.id = "imgObj"; im.alt = "Objetivo: así debe quedar la página"; im.draggable = false; im.oncontextmenu = () => false; $("#visor").appendChild(im); }
+  const o = EX.obj[niveles[idx].id] || {}, con = true;
+  im.src = (con || !o.s) ? o.c : o.s;
+  const ver = (cual || (typeof vistaActual !== "undefined" ? vistaActual : "")) === "ifR";
+  im.classList.toggle("oculto", !ver);
+  if (ver) $("#ifR").classList.add("oculto");
+}
+
 function vista(cual) {
   document.querySelectorAll("#pestanas button").forEach(b => b.classList.toggle("on", b.dataset.v === cual));
   ["ifE", "ifR", "html"].forEach(id => $("#" + id).classList.toggle("oculto", id !== cual));
+  imgObjetivo(cual);
 }
 const neutro = t => { const r = $("#resultado"); r.className = "resultado neutro"; r.textContent = t; };
 const TEXTO_INICIAL = "Escribe tu CSS y pulsa «Comprobar». Los cambios se ven al momento en «Tu resultado».";
