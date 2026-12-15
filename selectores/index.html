@@ -47,11 +47,13 @@ code { background: #eef2f7; padding: 1px 5px; border-radius: 4px; font: .92em ui
 .pestanas { display: flex; gap: 4px; margin-bottom: 8px; }
 .pestanas button { border: 1px solid var(--borde); background: #f1f4f8; padding: 5px 12px; border-radius: 6px; font: inherit; font-size: .9rem; cursor: pointer; }
 .pestanas button.on { background: #fff; border-color: var(--azul); color: var(--azul); font-weight: 600; }
-.visor { position: relative; height: 560px; border: 1px solid var(--borde); border-radius: 6px; background: #fff; overflow: hidden; }
+section.nivel > .panel:first-child { display: flex; flex-direction: column; }
+.visor { position: relative; flex: 1 1 auto; min-height: clamp(320px, 55vh, 720px); border: 1px solid var(--borde); border-radius: 6px; background: #fff; overflow: hidden; }
 .visor > * { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #fff; }
 .visor > .oculto { visibility: hidden; pointer-events: none; }
 .visor pre { margin: 0; padding: 12px; overflow: auto; font: 13px/1.45 ui-monospace, Menlo, Consolas, monospace; background: #0f172a; color: #e2e8f0; }
-#editor .cm-editor { height: 230px; border-radius: 6px; font-size: 14.5px; border: 1px solid #1e1e1e; }
+#editor { height: clamp(220px, 34vh, 560px); min-height: 140px; resize: vertical; overflow: hidden; border-radius: 6px; }
+#editor .cm-editor { height: 100%; border-radius: 6px; font-size: 14.5px; border: 1px solid #1e1e1e; }
 #editor .cm-editor.cm-focused { outline: 2px solid var(--azul); }
 #editor .cm-scroller { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; line-height: 1.55; }
 .ajustes { display: flex; justify-content: space-between; align-items: center; font-size: .82rem; color: var(--gris); margin: 4px 0 0; }
@@ -89,7 +91,7 @@ footer.pie button { border: 0; background: none; color: var(--gris); text-decora
 .marcas button:hover { background: #f1f5f9; }
 .marcas button.on[data-m="domino"] { background: #fef9c3; border-color: #eab308; color: #713f12; font-weight: 600; }
 .marcas button.on[data-m="repasar"] { background: #fee2e2; border-color: #f87171; color: #7f1d1d; font-weight: 600; }
-@media (max-width: 1000px) { main, section.nivel { grid-template-columns: 1fr; } .visor { height: 420px; } .lateral { position: static; } nav.niveles { max-height: none; } }
+@media (max-width: 1000px) { main, section.nivel { grid-template-columns: 1fr; } .visor { flex: none; min-height: 0; height: clamp(300px, 48vh, 620px); } .lateral { position: static; } nav.niveles { max-height: none; } }
 </style>
 </head>
 <body>
