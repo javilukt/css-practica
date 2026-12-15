@@ -95,6 +95,7 @@ details.unidad[open] > summary { border-bottom-left-radius: 0; border-bottom-rig
 .unidad-tabs { display: flex; gap: 4px; margin-bottom: 6px; flex-wrap: wrap; }
 .unidad-tabs button { border: 1px solid var(--borde); background: #f1f4f8; border-radius: 12px; padding: 1px 11px; font: inherit; font-size: .8rem; cursor: pointer; }
 .unidad-tabs button.on { background: #fff; border-color: var(--azul); color: var(--azul); font-weight: 600; }
+.unidad-nota { margin: 0 0 5px; padding: 3px 8px; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 6px; font-size: .8rem; color: #1e3a8a; }
 .unidad-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(255px, 1fr)); gap: 3px 16px; }
 .unidad-lista p { margin: 0; line-height: 1.3; padding: 2px 0; }
 .unidad-lista b { color: #1e3a8a; }
@@ -120,6 +121,7 @@ details.unidad[open] > summary { border-bottom-left-radius: 0; border-bottom-rig
   <summary>📚 Contenido de la unidad</summary>
   <div class="unidad-cuerpo">
     <div class="unidad-tabs" id="uTabs" role="group" aria-label="Contenido de la unidad"></div>
+    <p class="unidad-nota" id="uNota" hidden></p>
     <div class="unidad-lista" id="uLista"></div>
   </div>
 </details>
@@ -196,7 +198,7 @@ const UNIDAD = {
     ["Teclado y foco", "todo se alcanza con Tab en orden lógico, el foco siempre se ve y no hay trampas de las que no se sale."],
     ["Imágenes e iconos", "alt que cuenta la función o la información; si es solo adorno, alt vacío; un icono solo necesita nombre."],
     ["Páginas completas", "jerarquía clara (un título principal), zonas reconocibles (cabecera, menú, contenido) y lo importante primero."]]],
-  principios: ["Principios WCAG", Object.keys(POUR).map(k => [POUR[k], DEFS[k]])],
+  principios: ["Principios de accesibilidad (WCAG)", Object.keys(POUR).map(k => [POUR[k], DEFS[k]]), "<b>WCAG</b> = <i>Web Content Accessibility Guidelines</i>, las Pautas de Accesibilidad para el Contenido Web del W3C (aquí, la versión 2.2). Se organizan en 4 principios (las siglas <b>POUR</b>) y 3 niveles de exigencia, A, AA y AAA; el objetivo habitual es el <b>AA</b>."],
   nielsen: ["Las 10 heurísticas de usabilidad de Nielsen", [
     ["1. Visibilidad del estado", "el sistema informa de lo que pasa: cargando, guardado, paso 2 de 4."],
     ["2. Lenguaje del usuario", "palabras y símbolos que conoce, no jerga técnica ni códigos."],
@@ -220,6 +222,7 @@ const UNIDAD = {
 let unidadTab = "elemento";
 function pintaUnidad() {
   $("#uTabs").innerHTML = Object.entries(UNIDAD).map(([k, v]) => `<button data-u="${k}" class="${k === unidadTab ? "on" : ""}" aria-pressed="${k === unidadTab}">${v[0]}</button>`).join("");
+  $("#uNota").hidden = !UNIDAD[unidadTab][2]; $("#uNota").innerHTML = UNIDAD[unidadTab][2] || "";
   $("#uLista").innerHTML = UNIDAD[unidadTab][1].map(([t, i]) => `<p><b>${esc(t)}</b>: ${esc(i)}</p>`).join("");
 }
 $("#uTabs").addEventListener("click", e => { const b = e.target.closest("button[data-u]"); if (b) { unidadTab = b.dataset.u; pintaUnidad(); } });
