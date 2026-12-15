@@ -52,6 +52,9 @@ code { background: #eef2f7; padding: 1px 5px; border-radius: 4px; font: .92em ui
 .dos figcaption.mal { background: #fee2e2; color: #7f1d1d; }
 .dos figcaption.bien { background: #dcfce7; color: #14532d; }
 .dos iframe { width: 100%; border: 1px solid var(--borde); border-radius: 6px; background: #fff; display: block; }
+.pista-teclado { margin: 4px 0 8px; font-size: .82rem; color: var(--gris); }
+kbd { border: 1px solid var(--borde); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; background: #f8fafc; font: .85em ui-monospace, Menlo, monospace; }
+.aviso-teclado { margin: 0 0 8px; padding: 5px 10px; background: #eff6ff; border: 1px solid #93c5fd; color: #1e3a8a; border-radius: 6px; font-size: .88rem; }
 .preg { margin: 12px 0; padding: 12px; background: #f8fafc; border: 1px solid var(--borde); border-radius: 8px; }
 .preg h3 { margin: 0 0 8px; font-size: 1rem; }
 .opciones { display: grid; gap: 6px; }
@@ -191,6 +194,32 @@ function pinta(frame, lista, tipo) {
 }
 function resalta(frame, sel, on) { const e = frame.contentDocument && frame.contentDocument.body.querySelector(sel); if (e) { if (on) { e.dataset.ant = e.style.outline; e.style.outline = "3px solid #2563eb"; e.style.outlineOffset = "2px"; } else { e.style.outline = e.dataset.ant || ""; } } }
 
+
+// ---------------------------------------------------------------- modo teclado: el tabulador se queda en las muestras
+// Al hacer clic en una muestra (o entrar en ella con Tab), los controles de la propia aplicación dejan de recibir el tabulador;
+// así el recorrido que se ve es solo el de la muestra. Esc o un clic fuera lo desactivan.
+let tecladoOn = false;
+const guardadoTab = new Map();
+const externos = () => [...document.querySelectorAll("header.app a, header.app button, header.app input, .lateral button, .lateral summary, #vista button, #vista input, #vista a")].filter(e => !e.closest(".dos"));
+function aplicaTeclado() { externos().forEach(e => { if (!guardadoTab.has(e)) guardadoTab.set(e, e.getAttribute("tabindex")); e.setAttribute("tabindex", "-1"); }); }
+function tecladoModo(on) {
+  if (on === tecladoOn) return;
+  tecladoOn = on;
+  if (on) aplicaTeclado();
+  else { guardadoTab.forEach((v, e) => { if (v === null) e.removeAttribute("tabindex"); else e.setAttribute("tabindex", v); }); guardadoTab.clear(); }
+  const b = $("#avisoTeclado"); if (b) b.hidden = !on;
+}
+document.addEventListener("focusin", e => { if (e.target.tagName === "IFRAME") tecladoModo(true); });
+document.addEventListener("pointerdown", e => { if (!e.target.closest("iframe")) tecladoModo(false); }, true);
+document.addEventListener("keydown", e => { if (e.key === "Escape") tecladoModo(false); });
+new MutationObserver(() => { if (tecladoOn) aplicaTeclado(); }).observe(document.body, { childList: true, subtree: true });
+const escuchaEsc = f => { try {
+  const d = f.contentDocument;
+  d.addEventListener("keydown", e => { if (e.key === "Escape") { tecladoModo(false); f.blur(); } });
+  d.addEventListener("focusin", () => tecladoModo(true));       // entrar en la muestra (clic o Tab) activa el modo
+  d.addEventListener("pointerdown", () => tecladoModo(true));
+} catch (e) { /* marco no accesible */ } };
+
 // ---------------------------------------------------------------- vista
 const panelBase = (i, interior) => { const t = tramoDe(i), its = items.filter(x => x.tramo === i.tramo);
   return `<div class="panel"><div class="etiqueta">${esc(t.titulo)} · ${its.indexOf(i) + 1} de ${its.length}</div>${interior}
@@ -206,6 +235,7 @@ async function pintaCaso(c) {
   $("#vista").innerHTML = panelBase(c, `<h2>${esc(c.titulo)}</h2><p class="contexto">${esc(c.contexto)}</p>
     <div class="pestanas"><button data-modo="mira" class="${adiv ? "" : "on"}">Mira y toca</button><button data-modo="adivina" class="${adiv ? "on" : ""}">Ponme a prueba</button>
       <label><input type="checkbox" id="zoom" ${zoom ? "checked" : ""}> Zoom 200 %</label><label><input type="checkbox" id="pins" ${pinsOn ? "checked" : ""}> Marcas</label></div>
+    <p class="pista-teclado">⌨ Para probar el teclado, haz clic en una muestra y usa <kbd>Tab</kbd>: el tabulador se queda en las muestras. <kbd>Esc</kbd> o un clic fuera para volver a la aplicación.</p><div id="avisoTeclado" class="aviso-teclado" role="status" hidden>⌨ Modo teclado activado: Tab recorre solo las muestras. Esc para salir.</div>
     <div class="dos"><figure><figcaption id="capA"></figcaption><iframe id="fA" title="Versión de la izquierda" sandbox="allow-same-origin allow-scripts" style="height:${c.alto}px"></iframe></figure>
     <figure><figcaption id="capB"></figcaption><iframe id="fB" title="Versión de la derecha" sandbox="allow-same-origin allow-scripts" style="height:${c.alto}px"></iframe></figure></div>
     <div id="zonaPreg"></div><div id="zonaAnalisis"></div>`);
@@ -215,6 +245,7 @@ async function pintaCaso(c) {
   frames.mejor = frames.bien === fA ? "A" : "B";
   await Promise.all([pon(frames.mal, c, "mal"), pon(frames.bien, c, "bien")]);
   if (mia !== cargaIds) return;
+  escuchaEsc($("#fA")); escuchaEsc($("#fB"));
   if (!adiv) marcaVisto(c);
   rotula(c);
   if (zoom) aplicaZoom();
@@ -346,7 +377,7 @@ $("#borrar").onclick = () => {
 };
 
 // Para las pruebas automáticas (test.py): no se usa en clase.
-window.UB = { items, ir, estado: () => estado, frames: () => frames, modo: m => { modo = m; }, sesion: () => sesion, siguiente };
+window.UB = { tecladoModo, tecladoActivo: () => tecladoOn, items, ir, estado: () => estado, frames: () => frames, modo: m => { modo = m; }, sesion: () => sesion, siguiente };
 ir(Math.max(0, items.findIndex(i => !superado(i))));
 
 </script>
