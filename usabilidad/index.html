@@ -91,14 +91,13 @@ kbd { border: 1px solid var(--borde); border-bottom-width: 2px; border-radius: 4
 details.unidad { max-width: 1400px; margin: 10px auto 0; padding: 0 20px; }
 details.unidad > summary { display: inline-block; background: #fff; border: 1px solid var(--borde); border-radius: 6px; padding: 4px 12px; cursor: pointer; font-weight: 600; font-size: .88rem; }
 details.unidad[open] > summary { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
-.unidad-cuerpo { background: #fff; border: 1px solid var(--borde); border-radius: 0 8px 8px 8px; padding: 6px 12px; display: grid; gap: 3px; font-size: .82rem; }
-.unidad-cuerpo .fila { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 8px; align-items: baseline; }
-.unidad-cuerpo .fila > b { color: var(--gris); font-size: .74rem; text-transform: uppercase; letter-spacing: .04em; }
-.unidad-cuerpo .fila > div { display: flex; flex-wrap: wrap; gap: 3px 4px; }
-.unidad-cuerpo span.c, .unidad-cuerpo button.c { border: 1px solid var(--borde); background: #f8fafc; border-radius: 12px; padding: 0 8px; font: inherit; font-size: .78rem; color: #334155; }
-.unidad-cuerpo button.c { cursor: pointer; }
-.unidad-cuerpo button.c:hover { border-color: var(--azul); background: #eff6ff; }
-.unidad-cuerpo span.p { border-color: #bfdbfe; background: #eff6ff; color: #1e3a8a; }
+.unidad-cuerpo { background: #fff; border: 1px solid var(--borde); border-radius: 0 8px 8px 8px; padding: 6px 10px 8px; font-size: .82rem; }
+.unidad-tabs { display: flex; gap: 4px; margin-bottom: 6px; flex-wrap: wrap; }
+.unidad-tabs button { border: 1px solid var(--borde); background: #f1f4f8; border-radius: 12px; padding: 1px 11px; font: inherit; font-size: .8rem; cursor: pointer; }
+.unidad-tabs button.on { background: #fff; border-color: var(--azul); color: var(--azul); font-weight: 600; }
+.unidad-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(255px, 1fr)); gap: 3px 16px; }
+.unidad-lista p { margin: 0; line-height: 1.3; padding: 2px 0; }
+.unidad-lista b { color: #1e3a8a; }
 @media (max-width: 900px) { main { grid-template-columns: 1fr; } .lateral { position: static; } .dos, .analisis { grid-template-columns: 1fr; } }
 </style>
 </head>
@@ -120,10 +119,8 @@ details.unidad[open] > summary { border-bottom-left-radius: 0; border-bottom-rig
 <details class="unidad" id="unidad">
   <summary>📚 Contenido de la unidad</summary>
   <div class="unidad-cuerpo">
-    <div class="fila"><b>Principios</b><div id="uPrincipios"></div></div>
-    <div class="fila"><b>Nielsen (10)</b><div id="uNielsen"></div></div>
-    <div class="fila"><b>Cifras clave</b><div id="uCifras"></div></div>
-    <div class="fila"><b>Temas (ir a)</b><div id="uTemas"></div></div>
+    <div class="unidad-tabs" id="uTabs" role="group" aria-label="Contenido de la unidad"></div>
+    <div class="unidad-lista" id="uLista"></div>
   </div>
 </details>
 <main>
@@ -186,15 +183,46 @@ $("#filtros").addEventListener("click", e => { const b = e.target.closest("butto
 
 
 // ---------------------------------------------------------------- contenido de la unidad (desplegable compacto)
-const NIELSEN = ["Visibilidad del estado", "Lenguaje del usuario", "Control y libertad", "Consistencia y estándares", "Prevención de errores", "Reconocer antes que recordar", "Flexibilidad y eficiencia", "Diseño minimalista", "Ayuda ante errores", "Ayuda y documentación"];
-const CIFRAS = ["Contraste texto 4,5:1", "Texto grande y componentes 3:1", "Objetivo táctil ≥ 24 × 24 px (cómodo 44)", "Zoom 200 % sin perder nada", "Foco siempre visible", "Todo se hace con teclado", "Imagen informativa: alt · adorno: alt vacío"];
+const UNIDAD = {
+  elemento: ["Por elemento", [
+    ["Botones", "texto con verbo («Guardar cambios»), al menos 24 × 24 px, estados visibles (foco, desactivado) y uno solo principal por zona."],
+    ["Enlaces", "el texto dice a dónde llevan (nunca «pulse aquí»); se distinguen sin depender solo del color."],
+    ["Formularios", "etiqueta visible en cada campo, tipo de campo adecuado, error junto al campo con la solución, sin borrar lo escrito."],
+    ["Elegir", "casillas si pueden ser varias, opciones si solo una, interruptor si el efecto es inmediato; la etiqueta también se pulsa."],
+    ["Mensajes", "confirman lo hecho, avisan antes y explican el error con palabras claras; no solo con color o icono."],
+    ["Menús", "marcan dónde estoy, pocas opciones en orden lógico, nombres que se entienden sin explicación."],
+    ["Diálogos", "solo para lo importante; botón con verbo concreto (no «Aceptar»), lo destructivo se distingue, se puede cancelar o deshacer."],
+    ["Texto y contraste", "contraste suficiente, tamaño cómodo, líneas no demasiado largas y que todo aguante el zoom al 200 %."],
+    ["Teclado y foco", "todo se alcanza con Tab en orden lógico, el foco siempre se ve y no hay trampas de las que no se sale."],
+    ["Imágenes e iconos", "alt que cuenta la función o la información; si es solo adorno, alt vacío; un icono solo necesita nombre."],
+    ["Páginas completas", "jerarquía clara (un título principal), zonas reconocibles (cabecera, menú, contenido) y lo importante primero."]]],
+  principios: ["Principios WCAG", Object.keys(POUR).map(k => [POUR[k], DEFS[k]])],
+  nielsen: ["Nielsen (10)", [
+    ["1. Visibilidad del estado", "el sistema informa de lo que pasa: cargando, guardado, paso 2 de 4."],
+    ["2. Lenguaje del usuario", "palabras y símbolos que conoce, no jerga técnica ni códigos."],
+    ["3. Control y libertad", "salida de emergencia clara: deshacer, cancelar, volver atrás."],
+    ["4. Consistencia y estándares", "lo mismo se ve y se llama igual en todas partes; se respetan las convenciones."],
+    ["5. Prevención de errores", "mejor impedir el fallo (formato guiado, confirmar lo irreversible) que explicarlo."],
+    ["6. Reconocer antes que recordar", "opciones y datos a la vista; no obligar a memorizar."],
+    ["7. Flexibilidad y eficiencia", "atajos y valores por defecto para expertos sin estorbar a novatos."],
+    ["8. Diseño minimalista", "solo lo necesario: cada elemento extra compite con lo importante."],
+    ["9. Ayuda ante errores", "mensaje claro que dice qué pasó y cómo arreglarlo."],
+    ["10. Ayuda y documentación", "si hace falta, breve, fácil de buscar y orientada a la tarea."]]],
+  cifras: ["Cifras clave", [
+    ["4,5 : 1", "contraste mínimo del texto normal."],
+    ["3 : 1", "texto grande (desde 24 px, o 18,5 px en negrita) y componentes de interfaz."],
+    ["24 × 24 px", "tamaño mínimo de un objetivo táctil (WCAG 2.2 AA); 44 × 44 px es lo cómodo."],
+    ["Zoom 200 %", "la página sigue entera y se puede usar, sin perder contenido ni funciones."],
+    ["320 px de ancho", "se lee sin desplazamiento horizontal (reflujo)."],
+    ["Foco visible", "siempre se ve qué elemento tiene el teclado."],
+    ["alt", "imagen informativa: describe su función; adorno: alt=\"\"."]]]
+};
+let unidadTab = "elemento";
 function pintaUnidad() {
-  $("#uPrincipios").innerHTML = Object.keys(POUR).map(k => `<span class="c p" title="${esc(DEFS[k])}">${POUR[k]}</span>`).join("");
-  $("#uNielsen").innerHTML = NIELSEN.map((n, k) => `<span class="c">${k + 1}. ${n}</span>`).join("");
-  $("#uCifras").innerHTML = CIFRAS.map(n => `<span class="c">${n}</span>`).join("");
-  $("#uTemas").innerHTML = tramos.map(t => `<button class="c" data-t="${t.id}" title="${esc(t.sub)}">${esc(t.titulo)}</button>`).join("");
+  $("#uTabs").innerHTML = Object.entries(UNIDAD).map(([k, v]) => `<button data-u="${k}" class="${k === unidadTab ? "on" : ""}" aria-pressed="${k === unidadTab}">${v[0]}</button>`).join("");
+  $("#uLista").innerHTML = UNIDAD[unidadTab][1].map(([t, i]) => `<p><b>${esc(t)}</b>: ${esc(i)}</p>`).join("");
 }
-$("#uTemas").addEventListener("click", e => { const b = e.target.closest("button[data-t]"); if (b) { abiertos.add(b.dataset.t); ir(items.findIndex(i => i.tramo === b.dataset.t)); } });
+$("#uTabs").addEventListener("click", e => { const b = e.target.closest("button[data-u]"); if (b) { unidadTab = b.dataset.u; pintaUnidad(); } });
 
 // ---------------------------------------------------------------- marcos con la página de ejemplo
 const GUARDA_NAV = "<script>(function(){document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a');if(a)e.preventDefault()},true);document.addEventListener('submit',function(e){e.preventDefault()},true)})()<\/script>";
