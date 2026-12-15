@@ -53,6 +53,8 @@ code { background: #eef2f7; padding: 1px 5px; border-radius: 4px; font: .92em ui
 .dos figcaption.bien { background: #dcfce7; color: #14532d; }
 .dos iframe.activa { outline: 3px solid var(--azul); outline-offset: 2px; }
 .dos iframe { width: 100%; border: 1px solid var(--borde); border-radius: 6px; background: #fff; display: block; }
+pre.codigo code { background: none; padding: 0; color: inherit; font: inherit; }
+pre.codigo { margin: 0; padding: 10px 12px; background: #0f172a; color: #e2e8f0; border-radius: 6px; font: 12.5px/1.5 ui-monospace, Menlo, Consolas, monospace; max-height: 330px; overflow: auto; white-space: pre-wrap; word-break: break-word; }
 .pista-teclado { margin: 4px 0 8px; font-size: .82rem; color: var(--gris); }
 kbd { border: 1px solid var(--borde); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; background: #f8fafc; font: .85em ui-monospace, Menlo, monospace; }
 .aviso-teclado { margin: 0 0 8px; padding: 5px 10px; background: #eff6ff; border: 1px solid #93c5fd; color: #1e3a8a; border-radius: 6px; font-size: .88rem; }
@@ -139,7 +141,7 @@ details.unidad[open] > summary { border-bottom-left-radius: 0; border-bottom-rig
 const $ = s => document.querySelector(s);
 const DATOS = JSON.parse($("#datos").textContent);
 const CLAVE = "usabilidad.v1", CLAVE_AJ = "usabilidad.ajustes";
-let estado = { ok: [], visto: [], marcas: {} }, ajustes = { filtro: "todos" };
+let estado = { ok: [], visto: [], marcas: {} }, ajustes = { filtro: "todos", verHtml: false };
 try { Object.assign(estado, JSON.parse(localStorage.getItem(CLAVE)) || {}); Object.assign(ajustes, JSON.parse(localStorage.getItem(CLAVE_AJ)) || {}); } catch (e) { /* sin almacenamiento: se trabaja en memoria */ }
 const guarda = () => { try { localStorage.setItem(CLAVE, JSON.stringify(estado)); localStorage.setItem(CLAVE_AJ, JSON.stringify(ajustes)); } catch (e) { /* idem */ } };
 
@@ -319,6 +321,54 @@ const escuchaEsc = f => { try {
   d.addEventListener("pointerdown", () => { tecladoModo(true); marcaActiva(f); });
 } catch (e) { /* marco no accesible */ } };
 
+
+// ---------------------------------------------------------------- «Ver HTML»: el código de cada muestra, como el inspector del navegador
+const VACIOS = /^(input|img|br|hr|meta|link)$/i;
+function formateaCss(t, base) {           // una regla por bloque y una declaración por línea
+  const out = []; let prof = 0;
+  for (const p of t.replace(/\s+/g, " ").split(/([{};])/)) {
+    const x = p.trim(); if (!x) continue;
+    if (x === "{") { out[out.length - 1] += " {"; prof++; }
+    else if (x === ";") out[out.length - 1] += ";";
+    else if (x === "}") { prof = Math.max(0, prof - 1); out.push("  ".repeat(base + prof) + "}"); }
+    else out.push("  ".repeat(base + prof) + x);
+  }
+  return out;
+}
+function formatea(h) {
+  const toks = h.split(/(<[^>]+>)/).filter(t => t.trim() !== "");
+  const nombre = t => (t.match(/^<\/?([a-zA-Z0-9]+)/) || [, ""])[1].toLowerCase();
+  const abre = t => /^<[a-zA-Z][^>]*>$/.test(t) && !/\/>$/.test(t) && !VACIOS.test(nombre(t));
+  const cierra = t => /^<\//.test(t);
+  const sg = n => "  ".repeat(n), out = [];
+  let nivel = 0, i = 0;
+  while (i < toks.length) {
+    const t = toks[i];
+    if (abre(t) && toks[i + 1] !== undefined && !/^</.test(toks[i + 1]) && toks[i + 2] && cierra(toks[i + 2])) {      // <etiqueta>texto</etiqueta> en una línea
+      const texto = toks[i + 1].trim();
+      if (nombre(t) === "style") { out.push(sg(nivel) + t, ...formateaCss(texto, nivel + 1), sg(nivel) + toks[i + 2]); }
+      else out.push(sg(nivel) + t + texto + toks[i + 2]);
+      i += 3; continue;
+    }
+    if (cierra(t)) nivel = Math.max(0, nivel - 1);
+    out.push(sg(nivel) + t.trim());
+    if (abre(t)) nivel++;
+    i++;
+  }
+  return out.join("\n");
+}
+function codigoDe(h) {                   // primero el HTML (lo que se inspecciona) y después el CSS
+  const re = /<style>[\s\S]*?<\/style>/g, css = (h.match(re) || []).join("");
+  return formatea(h.replace(re, "")) + (css ? "\n\n" + formatea(css) : "");
+}
+function pintaHtml(c) {
+  const z = $("#zonaHtml"); if (!z) return;
+  z.hidden = !ajustes.verHtml;
+  if (!ajustes.verHtml) return;
+  const izq = frames.mal === $("#fA") ? "mal" : "bien", der = izq === "mal" ? "bien" : "mal";
+  z.innerHTML = [["izquierda", izq], ["derecha", der]].map(([lado, k]) => `<figure><figcaption>HTML y CSS de la muestra de la ${lado}</figcaption><pre class="codigo"><code>${esc(codigoDe(c[k]))}</code></pre></figure>`).join("");
+}
+
 // ---------------------------------------------------------------- vista
 const panelBase = (i, interior) => { const t = tramoDe(i), its = items.filter(x => x.tramo === i.tramo);
   return `<div class="panel"><div class="etiqueta">${esc(t.titulo)} · ${its.indexOf(i) + 1} de ${its.length}</div>${interior}
@@ -333,10 +383,11 @@ async function pintaCaso(c) {
   const adiv = modo === "adivina";
   $("#vista").innerHTML = panelBase(c, `<h2>${esc(c.titulo)}</h2><p class="contexto">${esc(c.contexto)}</p>
     <div class="pestanas"><button data-modo="mira" class="${adiv ? "" : "on"}">Mira y toca</button><button data-modo="adivina" class="${adiv ? "on" : ""}">Ponme a prueba</button>
-      <label><input type="checkbox" id="zoom" ${zoom ? "checked" : ""}> Zoom 200 %</label><label><input type="checkbox" id="pins" ${pinsOn ? "checked" : ""}> Marcas</label></div>
+      <label><input type="checkbox" id="zoom" ${zoom ? "checked" : ""}> Zoom 200 %</label><label><input type="checkbox" id="pins" ${pinsOn ? "checked" : ""}> Marcas</label><label title="Muestra el HTML y el CSS de cada muestra, como el inspector del navegador"><input type="checkbox" id="verHtml" ${ajustes.verHtml ? "checked" : ""}> Ver HTML</label></div>
     <p class="pista-teclado">⌨ Para probar el teclado, haz clic en una muestra y usa <kbd>Tab</kbd>: el tabulador da vueltas solo por esa muestra. <kbd>Esc</kbd> o un clic fuera para volver a la aplicación.</p><div id="avisoTeclado" class="aviso-teclado" role="status" hidden>⌨ Modo teclado activado: Tab recorre solo las muestras. Esc para salir.</div>
     <div class="dos"><figure><figcaption id="capA"></figcaption><iframe id="fA" title="Versión de la izquierda" sandbox="allow-same-origin allow-scripts" style="height:${c.alto}px"></iframe></figure>
     <figure><figcaption id="capB"></figcaption><iframe id="fB" title="Versión de la derecha" sandbox="allow-same-origin allow-scripts" style="height:${c.alto}px"></iframe></figure></div>
+    <div id="zonaHtml" class="dos" hidden></div>
     <div id="zonaPreg"></div><div id="zonaAnalisis"></div>`);
   const fA = $("#fA"), fB = $("#fB");
   const flip = adiv && hash(c.id) % 2 === 1;                // en «Ponme a prueba» la buena puede estar a cualquier lado
@@ -345,6 +396,7 @@ async function pintaCaso(c) {
   await Promise.all([pon(frames.mal, c, "mal"), pon(frames.bien, c, "bien")]);
   if (mia !== cargaIds) return;
   escuchaEsc($("#fA")); escuchaEsc($("#fB"));
+  pintaHtml(c);
   if (!adiv) marcaVisto(c);
   rotula(c);
   if (zoom) aplicaZoom();
@@ -444,6 +496,7 @@ function enlazaAcciones() {
   if (pest) {
     pest.onclick = e => { const b = e.target.closest("button[data-modo]"); if (b && b.dataset.modo !== modo) { modo = b.dataset.modo; sesion = nuevaSesion(); pintaCaso(items[idx]); enlazaAcciones(); } };
     $("#zoom").onchange = e => { zoom = e.target.checked; aplicaZoom(); };
+    $("#verHtml").onchange = e => { ajustes.verHtml = e.target.checked; guarda(); pintaHtml(items[idx]); };
     $("#pins").onchange = e => { pinsOn = e.target.checked; const c = items[idx]; if (modo === "mira" || sesion.etapa === 3) { pinta(frames.mal, c.defectos, "mal"); pinta(frames.bien, c.aciertos, "bien"); } };
   }
 }
