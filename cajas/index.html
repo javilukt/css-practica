@@ -111,6 +111,10 @@ details.modelo[open] > summary { border-bottom-left-radius: 0; border-bottom-rig
 .marcas button.on[data-m="domino"] { background: #fef9c3; border-color: #eab308; color: #713f12; font-weight: 600; }
 .marcas button.on[data-m="repasar"] { background: #fee2e2; border-color: #f87171; color: #7f1d1d; font-weight: 600; }
 @media (max-width: 1000px) { main, section.nivel { grid-template-columns: 1fr; } .visor { height: 420px; } .lateral { position: static; } nav.niveles { max-height: none; } }
+nav.niveles summary .cuenta { display: inline-flex; gap: 8px; align-items: center; justify-content: flex-end; white-space: nowrap; }
+nav.niveles summary .mt { font-weight: 600; }
+nav.niveles summary .mt.d { color: #a16207; }
+nav.niveles summary .mt.r { color: #b91c1c; }
 nav.niveles summary .reinicia { border: 1px solid transparent; background: none; cursor: pointer; border-radius: 4px; font-size: .95rem; line-height: 1; color: var(--gris); padding: 1px 5px; }
 nav.niveles summary .reinicia:hover, nav.niveles summary .reinicia:focus-visible { background: #eef2f7; border-color: var(--borde); color: var(--azul); }
 html.oscuro { filter: invert(1) hue-rotate(180deg); background: #fff; }
@@ -1645,6 +1649,10 @@ function marca(tipo) {
 }
 
 // ---------------------------------------------------------------- progreso
+const marcasTramo = ns => {   // cuántos «lo doy por superado» (★) y «para repasar» (🚩) hay en el bloque
+  const d = ns.filter(n => marcaDe(n) === "domino").length, r = ns.filter(n => marcaDe(n) === "repasar").length;
+  return (d ? `<span class="mt d" title="Los que das por superados">★ ${d}</span>` : "") + (r ? `<span class="mt r" title="Los que has marcado para repasar">🚩 ${r}</span>` : "");
+};
 const delTramo = t => niveles.filter(n => n.tramo === t.id);
 function pinta() {
   const lista = $("#lista"), filtrando = ajustes.filtro !== "todos";
@@ -1666,7 +1674,7 @@ function pinta() {
     d.open = filtrando || abiertos.has(t.id);
     d.ontoggle = () => { if (!filtrando) d.open ? abiertos.add(t.id) : abiertos.delete(t.id); };
     const s = document.createElement("summary");
-    s.innerHTML = `<span>${t.titulo}</span><span class="cuenta ${hechos === ns.length ? "completo" : ""}">${hechos === ns.length ? "✔ " : ""}${hechos}/${ns.length}</span><button type="button" class="reinicia" title="Volver a empezar este bloque" aria-label="Volver a empezar este bloque">↺</button><small>${md(t.tema)}</small>`;
+    s.innerHTML = `<span>${t.titulo}</span><span class="cuenta ${hechos === ns.length ? "completo" : ""}">${marcasTramo(ns)}${hechos === ns.length ? "✔ " : ""}${hechos}/${ns.length}</span><button type="button" class="reinicia" title="Volver a empezar este bloque" aria-label="Volver a empezar este bloque">↺</button><small>${md(t.tema)}</small>`;
     s.querySelector(".reinicia").onclick = e => { e.preventDefault(); e.stopPropagation(); reiniciaTramo(t); };
     d.append(s);
     const chips = document.createElement("div");

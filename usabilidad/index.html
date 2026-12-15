@@ -86,6 +86,10 @@ code { background: #eef2f7; padding: 1px 5px; border-radius: 4px; font: .92em ui
 .audlista li.no { background: #fee2e2; border-color: #fca5a5; }
 .audlista .ico { font-weight: 700; flex: none; }
 @media (max-width: 1100px) { .aud { grid-template-columns: 1fr; } }
+nav.niveles summary .cuenta { display: inline-flex; gap: 8px; align-items: center; justify-content: flex-end; white-space: nowrap; }
+nav.niveles summary .mt { font-weight: 600; }
+nav.niveles summary .mt.d { color: #a16207; }
+nav.niveles summary .mt.r { color: #b91c1c; }
 nav.niveles summary .reinicia { border: 1px solid transparent; background: none; cursor: pointer; border-radius: 4px; font-size: .95rem; line-height: 1; color: var(--gris); padding: 1px 5px; }
 nav.niveles summary .reinicia:hover, nav.niveles summary .reinicia:focus-visible { background: #eef2f7; border-color: var(--borde); color: var(--azul); }
 html.oscuro { filter: invert(1) hue-rotate(180deg); background: #fff; }
@@ -227,6 +231,10 @@ function marcaVisto(i) { if (!estado.ok.includes(i.id) && !estado.visto.includes
 function marcaOk(i) { if (!estado.ok.includes(i.id)) { estado.ok.push(i.id); estado.visto = estado.visto.filter(x => x !== i.id); guarda(); } }
 
 // ---------------------------------------------------------------- lateral
+const marcasTramo = ns => {   // cuántos «lo doy por superado» (★) y «para repasar» (🚩) hay en el bloque
+  const d = ns.filter(n => marcaDe(n) === "domino").length, r = ns.filter(n => marcaDe(n) === "repasar").length;
+  return (d ? `<span class="mt d" title="Los que das por superados">★ ${d}</span>` : "") + (r ? `<span class="mt r" title="Los que has marcado para repasar">🚩 ${r}</span>` : "");
+};
 function pintaNav() {
   const ok = items.filter(superado).length;
   $("#barra").style.width = (100 * ok / items.length) + "%";
@@ -235,7 +243,7 @@ function pintaNav() {
   $("#nav").innerHTML = tramos.map(t => {
     const its = items.filter(i => i.tramo === t.id), hechos = its.filter(superado).length, vis = its.filter(pasaFiltro);
     const abierto = abiertos.has(t.id) || items[idx].tramo === t.id;
-    return `<details data-t="${t.id}" ${abierto ? "open" : ""}><summary>${esc(t.titulo)}<span class="cuenta ${hechos === its.length ? "completo" : ""}">${hechos}/${its.length}</span><button type="button" class="reinicia" data-r="${t.id}" title="Volver a empezar este bloque" aria-label="Volver a empezar este bloque">↺</button><small>${esc(t.sub)}</small></summary>
+    return `<details data-t="${t.id}" ${abierto ? "open" : ""}><summary>${esc(t.titulo)}<span class="cuenta ${hechos === its.length ? "completo" : ""}">${marcasTramo(its)}${hechos}/${its.length}</span><button type="button" class="reinicia" data-r="${t.id}" title="Volver a empezar este bloque" aria-label="Volver a empezar este bloque">↺</button><small>${esc(t.sub)}</small></summary>
       <div class="chips">${vis.length ? vis.map(i => `<button data-i="${items.indexOf(i)}" class="${estado.ok.includes(i.id) ? "ok" : estado.visto.includes(i.id) ? "visto" : ""} ${marcaDe(i) ? "m-" + marcaDe(i) : ""} ${items.indexOf(i) === idx ? "actual" : ""}" title="${esc(i.titulo || "Pregunta")}">${its.indexOf(i) + 1}</button>`).join("") : '<span class="vacio">Ninguno con este filtro.</span>'}</div></details>`;
   }).join("");
 }
