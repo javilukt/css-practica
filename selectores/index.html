@@ -1775,7 +1775,11 @@ const carga = (frame, html) => new Promise(res => {
 // al elemento que dice el nivel. :checked es real: se marca la casilla.
 function prepara(n, css) {
   css = css.replace(/@import[^;]*;?/gi, "");
-  if (n.estado && n.estado.tipo !== "checked") css = css.replace(/:(hover|focus|active)(?![-\w])/g, ".xs-$1");
+  if (n.estado && n.estado.tipo !== "checked") {
+    // Además de la simulación, las reglas originales: así el ratón y el foco de verdad también funcionan
+    const reales = (css.match(/[^{}]*:(hover|focus|active)(?![-\w])[^{}]*\{[^{}]*\}/g) || []).filter(r => !/:not\(/.test(r.split("{")[0]));
+    css = css.replace(/:(hover|focus|active)(?![-\w])/g, ".xs-$1") + "\n" + reales.join("\n");
+  }
   return css;
 }
 const aplica = (frame, n, css) => { frame.contentDocument.getElementById("est").textContent = prepara(n, css); };
@@ -1792,7 +1796,7 @@ function notaDeEstado(n) {
   if (!el) return "";
   const lab = el.id && ifE.contentDocument.querySelector(`label[for="${el.id}"]`);
   const nombre = ((lab && lab.textContent) || el.textContent || el.getAttribute("placeholder") || el.id || el.tagName).trim().replace(/\s+/g, " ");
-  return { hover: `Estado simulado: el ratón está encima de «${nombre}».`,
+  return { hover: `Estado simulado: el ratón está encima de «${nombre}». Con tu ratón puedes probar los demás.`,
            focus: `Estado simulado: el foco está en el campo «${nombre}».`,
            checked: `Estado simulado: la opción «${nombre}» está marcada.` }[n.estado.tipo];
 }
