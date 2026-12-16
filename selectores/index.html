@@ -1267,7 +1267,10 @@ const DATOS = {
    "estado": {
     "tipo": "hover",
     "sobre": "nav a",
-    "indice": 0
+    "indice": 0,
+    "tambien": [
+     "footer a"
+    ]
    },
    "ref": "a:hover {\n  color: darkorange;\n}",
    "pistas": [
@@ -1310,7 +1313,10 @@ const DATOS = {
    "estado": {
     "tipo": "hover",
     "sobre": "nav a",
-    "indice": 0
+    "indice": 0,
+    "tambien": [
+     "footer a"
+    ]
    },
    "ref": "nav a:hover {\n  background-color: darkblue;\n  color: white;\n}",
    "pistas": [
@@ -1331,7 +1337,10 @@ const DATOS = {
    "estado": {
     "tipo": "focus",
     "sobre": "#nombre",
-    "indice": 0
+    "indice": 0,
+    "tambien": [
+     "#telefono"
+    ]
    },
    "ref": "input:focus {\n  background-color: lightyellow;\n}",
    "pistas": [
@@ -1354,7 +1363,10 @@ const DATOS = {
    "estado": {
     "tipo": "focus",
     "sobre": "#correo",
-    "indice": 0
+    "indice": 0,
+    "tambien": [
+     "#entradas"
+    ]
    },
    "ref": "input:focus {\n  outline: 3px solid gold;\n}",
    "pistas": [
@@ -1386,7 +1398,10 @@ const DATOS = {
    "estado": {
     "tipo": "focus",
     "sobre": "input[type=\"email\"]",
-    "indice": 0
+    "indice": 0,
+    "tambien": [
+     "#nombre"
+    ]
    },
    "ref": "input[type=\"email\"]:focus {\n  border: 2px solid royalblue;\n}",
    "pistas": [
@@ -1786,19 +1801,21 @@ const aplica = (frame, n, css) => { frame.contentDocument.getElementById("est").
 function elementoDeEstado(frame, n) {
   return n.estado ? frame.contentDocument.querySelectorAll(n.estado.sobre)[n.estado.indice || 0] : null;
 }
+// «tambien»: otros elementos con el mismo estado, para que no valga un selector más amplio o más estrecho que el que se pide
+const otrosDeEstado = (frame, n) => ((n.estado && n.estado.tambien) || []).map(s => frame.contentDocument.querySelector(s)).filter(Boolean);
 function simulaEstado(frame, n) {
   const el = elementoDeEstado(frame, n);
   if (!el) return;
-  if (n.estado.tipo === "checked") el.checked = true; else el.classList.add("xs-" + n.estado.tipo);
+  if (n.estado.tipo === "checked") el.checked = true; else [el, ...otrosDeEstado(frame, n)].forEach(e => e.classList.add("xs-" + n.estado.tipo));
 }
 function notaDeEstado(n) {
   const el = elementoDeEstado(ifE, n);
   if (!el) return "";
-  const lab = el.id && ifE.contentDocument.querySelector(`label[for="${el.id}"]`);
-  const nombre = ((lab && lab.textContent) || el.textContent || el.getAttribute("placeholder") || el.id || el.tagName).trim().replace(/\s+/g, " ");
-  return { hover: `Estado simulado: el ratón está encima de «${nombre}». Con tu ratón puedes probar los demás.`,
-           focus: `Estado simulado: el foco está en el campo «${nombre}».`,
-           checked: `Estado simulado: la opción «${nombre}» está marcada.` }[n.estado.tipo];
+  const nombre = e => { const lab = e.id && ifE.contentDocument.querySelector(`label[for="${e.id}"]`); return ((lab && lab.textContent) || e.textContent || e.getAttribute("placeholder") || e.id || e.tagName).trim().replace(/:$/, "").replace(/\s+/g, " "); };
+  const cuales = [el, ...otrosDeEstado(ifE, n)].map(e => `«${nombre(e)}»`).join(" y en ");
+  return { hover: `Estado simulado: como si el ratón estuviera a la vez en ${cuales}. Con tu ratón puedes probar los demás.`,
+           focus: `Estado simulado: como si el foco estuviera a la vez en ${cuales}.`,
+           checked: `Estado simulado: la opción ${cuales} está marcada.` }[n.estado.tipo];
 }
 
 // ---------------------------------------------------------------- comparación con la página de referencia
