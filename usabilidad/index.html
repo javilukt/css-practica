@@ -288,7 +288,7 @@ function pintaNav() {
   $("#nav").innerHTML = tramos.map(t => {
     const its = items.filter(i => i.tramo === t.id), hechos = its.filter(superado).length, vis = its.filter(pasaFiltro);
     const abierto = abiertos.has(t.id) || items[idx].tramo === t.id;
-    return `<details data-t="${t.id}" ${abierto ? "open" : ""}><summary>${esc(t.titulo)}<span class="cuenta ${hechos === its.length ? "completo" : ""}">${marcasTramo(its)}${hechos}/${its.length}</span><button type="button" class="reinicia" data-r="${t.id}" title="Volver a empezar este bloque" aria-label="Volver a empezar este bloque">↺</button><small>${esc(t.sub)}</small></summary>
+    return `<details data-t="${t.id}" ${abierto ? "open" : ""}><summary>${esc(t.titulo)}<span class="cuenta ${hechos === its.length ? "completo" : ""}">${marcasTramo(its)}${EX ? "" : hechos + "/" + its.length}</span><button type="button" class="reinicia" data-r="${t.id}" title="Volver a empezar este bloque" aria-label="Volver a empezar este bloque">↺</button><small>${esc(t.sub)}</small></summary>
       <div class="chips">${vis.length ? vis.map(i => `<button data-i="${items.indexOf(i)}" class="${estado.ok.includes(i.id) ? "ok" : estado.visto.includes(i.id) ? "visto" : ""} ${marcaDe(i) ? "m-" + marcaDe(i) : ""} ${items.indexOf(i) === idx ? "actual" : ""}" title="${esc(i.titulo || "Pregunta")}">${its.indexOf(i) + 1}</button>`).join("") : '<span class="vacio">Ninguno con este filtro.</span>'}</div></details>`;
   }).join("");
 }

@@ -50,7 +50,8 @@ code { background: #eef2f7; padding: 1px 5px; border-radius: 4px; font: .92em ui
 .visor { position: relative; height: 430px; border: 1px solid var(--borde); border-radius: 6px; background: #fff; overflow: hidden; }
 .visor > * { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #fff; }
 .visor > .oculto { visibility: hidden; pointer-events: none; }
-.visor > #imgObj { object-fit: contain; object-position: top left; user-select: none; -webkit-user-drag: none; }
+.visor > #marcoObj { overflow: auto; }
+#imgObj { display: block; width: 100%; height: auto; user-select: none; -webkit-user-drag: none; }
 .visor pre { margin: 0; padding: 12px; overflow: auto; font: 13px/1.45 ui-monospace, Menlo, Consolas, monospace; background: #0f172a; color: #e2e8f0; }
 #editor .cm-editor { height: 230px; border-radius: 6px; font-size: 14.5px; border: 1px solid #1e1e1e; }
 #editor .cm-editor.cm-focused { outline: 2px solid var(--azul); }
@@ -1570,7 +1571,7 @@ function pinta() {
     d.open = filtrando || abiertos.has(t.id);
     d.ontoggle = () => { if (!filtrando) d.open ? abiertos.add(t.id) : abiertos.delete(t.id); };
     const s = document.createElement("summary");
-    s.innerHTML = `<span>${t.titulo}</span><span class="cuenta ${hechos === ns.length ? "completo" : ""}">${marcasTramo(ns)}${hechos === ns.length ? "✔ " : ""}${hechos}/${ns.length}</span><button type="button" class="reinicia" title="Volver a empezar este bloque" aria-label="Volver a empezar este bloque">↺</button><small>${md(t.tema)}</small>`;
+    s.innerHTML = `<span>${t.titulo}</span><span class="cuenta ${hechos === ns.length ? "completo" : ""}">${marcasTramo(ns)}${EX ? "" : (hechos === ns.length ? "✔ " : "") + hechos + "/" + ns.length}</span><button type="button" class="reinicia" title="Volver a empezar este bloque" aria-label="Volver a empezar este bloque">↺</button><small>${md(t.tema)}</small>`;
     s.querySelector(".reinicia").onclick = e => { e.preventDefault(); e.stopPropagation(); reiniciaTramo(t); };
     d.append(s);
     const chips = document.createElement("div");
@@ -1607,12 +1608,15 @@ let vistaActual = "ifR";
 // Objetivo como imagen (solo examen): en lugar del marco vivo, una captura hecha de antemano; así el CSS de referencia no está en la página
 function imgObjetivo(cual) {
   if (!EX || !EX.obj) return;
-  let im = document.getElementById("imgObj");
-  if (!im) { im = document.createElement("img"); im.id = "imgObj"; im.alt = "Objetivo: así debe quedar la página"; im.draggable = false; im.oncontextmenu = () => false; $("#visor").appendChild(im); }
+  let caja = document.getElementById("marcoObj");       // la captura es de la página entera: si no cabe, se desplaza
+  if (!caja) { caja = document.createElement("div"); caja.id = "marcoObj"; const i = document.createElement("img"); i.id = "imgObj"; i.alt = "Objetivo: así debe quedar la página"; i.draggable = false; caja.appendChild(i); caja.oncontextmenu = () => false; $("#visor").appendChild(caja); }
+  const im = caja.firstChild;
   const o = EX.obj[niveles[idx].id] || {}, con = medidas.ifR;
-  im.src = (con || !o.s) ? o.c : o.s;
+  const nueva = (con || !o.s) ? o.c : o.s;
+  if (caja.dataset.n !== niveles[idx].id) { caja.scrollTop = 0; caja.dataset.n = niveles[idx].id; }
+  if (im.getAttribute("src") !== nueva) im.src = nueva;
   const ver = (cual || (typeof vistaActual !== "undefined" ? vistaActual : "")) === "ifR";
-  im.classList.toggle("oculto", !ver);
+  caja.classList.toggle("oculto", !ver);
   if (ver) $("#ifR").classList.add("oculto");
 }
 
